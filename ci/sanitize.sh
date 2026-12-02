@@ -12,7 +12,7 @@ BUILD=$(mktemp -d "${TMPDIR:-/tmp}/swingtune-ci.XXXXXX")
 trap 'rm -rf "$BUILD"' EXIT
 
 FLAGS=(-O1 -g -Wall -Wextra -Wpedantic -fno-omit-frame-pointer
-       -fsanitize=address,undefined)
+       -fsanitize=address,undefined -fno-sanitize-recover=all)
 
 "$CC" -std=c99 "${FLAGS[@]}" -Icore -c core/swingtune_core.c -o "$BUILD/core.o"
 "$CXX" -std=c++17 "${FLAGS[@]}" -Icore -Iml -c ml/swingtune_ml.cpp -o "$BUILD/ml.o"
