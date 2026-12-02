@@ -2,6 +2,8 @@
 
 swingtune reads raw measurements and works out, for each signal, how much detail the plant's data archive can leave out without losing anything real.
 
+In technical terms: historian compression tuning. It recommends a compression deadband (swinging-door deviation) for each tag from uncompressed data.
+
 ## The problem, explained simply
 
 Someone who keeps a weather diary does not write the temperature down every second. They note it when it has changed enough to matter. A plant's data archive (a historian) works the same way: for every signal there is a setting, the deadband, that decides how big a change must be before a new value is stored. If it is too small, the archive fills up with the sensor's own jitter and searches become slow. If it is too large, real events are thrown away and can never be recovered, which is found out on the day someone needs them. Choosing the right value needs a careful look at each signal, and a plant has thousands, so almost every site leaves the factory default. swingtune measures how much each signal jitters by itself, tries the settings on your own data, and gives a recommended value per signal together with what it saves and what it costs.
