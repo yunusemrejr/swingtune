@@ -14,14 +14,8 @@ fn main() {
         println!("cargo:rerun-if-changed={path}");
     }
 
-    cc::Build::new()
-        .file("core/swingtune_core.c")
-        .include(manifest.join("core"))
-        .flag_if_supported("-std=c99")
-        .warnings(true)
-        .extra_warnings(true)
-        .compile("swingtune_core");
-
+    // The learning code calls the core, and a static linker resolves symbols
+    // left to right: the library that uses comes before the one that provides.
     let mut ml = cc::Build::new();
     ml.cpp(true)
         .file("ml/swingtune_ml.cpp")
@@ -31,4 +25,12 @@ fn main() {
         .warnings(true)
         .extra_warnings(true);
     ml.compile("swingtune_ml");
+
+    cc::Build::new()
+        .file("core/swingtune_core.c")
+        .include(manifest.join("core"))
+        .flag_if_supported("-std=c99")
+        .warnings(true)
+        .extra_warnings(true)
+        .compile("swingtune_core");
 }
