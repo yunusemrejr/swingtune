@@ -314,3 +314,27 @@ fn version_names_the_authors() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("Yunus Emre Vurgun & Fable 5.2") && out.status.success());
 }
+
+#[test]
+fn select_tags_before_tuning_and_reject_collisions() {
+    let dir = workdir("selected");
+    let rows = demo_json(
+        &dir,
+        &["--tag", "flow1", "--tag", "temp1", "--tag", "flow1"],
+    );
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["tag"], "temp1");
+    assert_eq!(rows[1]["tag"], "flow1");
+    let file = "swingtune-demo.csv";
+    let before = std::fs::read(dir.join(file)).unwrap();
+    for args in [
+        vec![file, "--tag", "missing"],
+        vec![file, "--export", file],
+        vec![file, "--out", "x.csv", "--export", "./x.csv"],
+    ] {
+        assert_eq!(run(&dir, &args).status.code(), Some(2));
+    }
+    assert_eq!(std::fs::read(dir.join(file)).unwrap(), before);
+    assert!(!dir.join("x.csv").exists());
+    std::fs::remove_dir_all(dir).unwrap();
+}

@@ -1,3 +1,11 @@
+## Changes in 0.2.0
+
+Tune compression for selected tags and reject misspelled selections.
+
+Limit the run to the tags under review. An unknown name stops the run. Omit `--tag` to compare the entire recording. The retained point count is a proxy for storage, and actual disk use depends on the historian.
+
+Reports now include section links and a responsive layout. The installers recognise Apple Silicon under Rosetta and Windows on ARM under emulation.
+
 ## Download
 
 | System | File |

@@ -27,14 +27,18 @@ pub struct Loaded {
 
 /// Reads a wide or long file of tags over time. Tags with no usable reading
 /// at all are left out and named in the notes.
-pub fn load(path: &Path) -> Result<Loaded, String> {
+pub fn load(path: &Path, tags: &[String]) -> Result<Loaded, String> {
     let table = table::read_series(path, &SeriesOptions::default())
         .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-    let mut notes = table.notes.clone();
+    let mut notes = table.notes;
     let mut series = Vec::new();
-    for column in &table.series {
+    let mut requested: std::collections::BTreeSet<_> = tags.iter().map(String::as_str).collect();
+    for column in table.series {
+        if !tags.is_empty() && !requested.remove(column.name.as_str()) {
+            continue;
+        }
         let mut item = Series {
-            name: column.name.clone(),
+            name: column.name,
             t: Vec::new(),
             y: Vec::new(),
             missing: 0,
@@ -52,6 +56,12 @@ pub fn load(path: &Path) -> Result<Loaded, String> {
         } else {
             series.push(item);
         }
+    }
+    if !requested.is_empty() {
+        return Err(format!(
+            "unknown --tag: {} (match spelling and case)",
+            requested.into_iter().collect::<Vec<_>>().join(", ")
+        ));
     }
     if series.is_empty() {
         return Err(format!(

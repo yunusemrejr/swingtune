@@ -1,12 +1,42 @@
+![swingtune — Test compression against the raw signal](docs/overview.svg)
+
 # swingtune
 
-swingtune reads raw measurements and works out, for each signal, how much detail the plant's data archive can leave out without losing anything real.
+Tune historian compression against raw readings. Compare how many samples each setting keeps with the error it introduces when reconstructing the signal.
 
-In technical terms: historian compression tuning. It recommends a compression deadband (swinging-door deviation) for each tag from uncompressed data.
+[Quick start](#quick-start) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/swingtune/actions/workflows/ci.yml)
 
-## The problem, explained simply
+## Quick start
 
-Someone who keeps a weather diary does not write the temperature down every second. They note it when it has changed enough to matter. A plant's data archive (a historian) works the same way: for every signal there is a setting, the deadband, that decides how big a change must be before a new value is stored. If it is too small, the archive fills up with the sensor's own jitter and searches become slow. If it is too large, real events are thrown away and can never be recovered, which is found out on the day someone needs them. Choosing the right value needs a careful look at each signal, and a plant has thousands, so almost every site leaves the factory default. swingtune measures how much each signal jitters by itself, tries the settings on your own data, and gives a recommended value per signal together with what it saves and what it costs.
+**From source · 0.2.0**  Use Rust 1.85+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
+
+```sh
+cargo install --git https://github.com/yunusemrejr/swingtune --locked
+swingtune demo --tag temp1 --tag flow1 --export settings.csv --no-open
+```
+
+> **Synthetic example**
+>
+> The two selected signals retain **21.6% of their samples**. Compare the worst error for each tag with its engineering tolerance before applying any setting.
+
+The tool returns exit code `1` when it finds something to review. A run error returns `2`.
+
+Limit the run to the tags under review. An unknown name stops the run. Omit `--tag` to compare the entire recording. The retained point count is a proxy for storage, and actual disk use depends on the historian.
+
+<details>
+<summary>Ready-made binaries for Windows, macOS and Linux</summary>
+
+[Download a release](https://github.com/yunusemrejr/swingtune/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. For the full set of options above, use 0.2.0 or later. With 0.1.0, start with `swingtune demo`.
+
+| Platform | Builds | Installer |
+| --- | --- | --- |
+| Windows | x64, ARM64 | [PowerShell](install.ps1) |
+| macOS | Intel, Apple Silicon | [Shell](install.sh) |
+| Linux | x64, ARM64, ARMv7 | [Shell](install.sh) |
+
+The installers fetch the latest published release and check its checksum. Set `PLANTBENCH_ARCH` to choose a supported architecture explicitly.
+
+</details>
 
 ## What you get
 
@@ -14,17 +44,10 @@ Someone who keeps a weather diary does not write the temperature down every seco
 
 The report opens with one sentence: how much smaller the archive becomes at the recommended settings. Below it, each signal that needs a decision has a card with the setting, what it saves and what it costs, a picture of the raw readings against what the archive would keep, and a curve of points kept against error with the recommended setting marked. A table lists every signal, and signals without a recommendation are listed with the reason.
 
-## Try it in one minute
+<details>
+<summary>Reproduce the standard demo and inspect its results</summary>
 
-| System | How |
-| --- | --- |
-| Windows | Download the `.exe` from the [Releases page](https://github.com/yunusemrejr/swingtune/releases/latest) and double-click it. |
-| macOS and Linux | `curl -fsSL https://raw.githubusercontent.com/yunusemrejr/swingtune/main/install.sh \| sh` |
-| Windows, from a terminal | `irm https://raw.githubusercontent.com/yunusemrejr/swingtune/main/install.ps1 \| iex` |
-
-The files are not code-signed. Windows SmartScreen shows "More info > Run anyway"; macOS may need `xattr -d com.apple.quarantine <file>` after a browser download.
-
-Then run:
+Run the default demo in a fresh directory.
 
 ```
 swingtune demo
@@ -50,6 +73,8 @@ coloured   analog                   0.04627      0.36 %  1244 of 14400   91.4 % 
 noisy      analog  no setting meets the target
 ```
 
+</details>
+
 ## Use it on your own data
 
 Export the RAW readings of the signals you care about from the historian, with no compression applied, as a CSV file: one time column and one column per signal, or one row per reading with a tag column and a value column. One reading per second or per few seconds over a few hours to a few days is a good start. A signal needs at least 500 readings.
@@ -70,6 +95,7 @@ Run `swingtune export.csv`, or drag the file onto the program. The report is wri
 | `--max-interval 3600` | The historian's longest time between stored points, in seconds. 0 turns it off. |
 | `--export settings.csv` | Write the settings as a table. |
 | `--out report.html` | Where to write the report. |
+| `--tag NAME` | Select one exact name. Repeat for more signals. Results follow file order. |
 | `--json` | Print the results as JSON and nothing else. |
 | `--no-open` | Do not open the browser. |
 
@@ -102,7 +128,7 @@ swingtune sorts each signal into constant, step or status (at most 12 values, or
 
 It runs offline and sends nothing anywhere. It never writes to plant equipment and only reads the file you give it. The same input gives the same output (the JSON is byte-identical between runs). Release files carry SHA-256 checksums and build provenance. The code is small enough to read: a Rust application in `src/`, the C compression kernel in `core/` and the C++ analysis in `ml/`. The tests include a planted-answer demo (`cargo test`), a property test of the swinging-door guarantee on random signals, and memory-safety checks of the C and C++ code (`ci/sanitize.sh`). Not tested: real plant data from your site, and historians' own compression behaviour. Reports of wrong results are welcome as issues.
 
-## Other tools that are close
+## Related software
 
 - **Historian vendors' own tuning guides and compression tests** show what a setting does to a signal. swingtune measures each signal's noise first and proposes the setting.
 - **Spreadsheets and scripts** can run a swinging-door simulation once you have chosen a deviation. swingtune chooses it for every signal, with the saving and the error.
@@ -112,24 +138,16 @@ It runs offline and sends nothing anywhere. It never writes to plant equipment a
 ```
 git clone https://github.com/yunusemrejr/swingtune
 cd swingtune
-cargo build --release
+cargo build --release --locked
 ```
 
-You need Rust 1.82 or newer and a C and a C++ compiler.
+You need Rust 1.85 or newer and a C and a C++ compiler.
 
-## The family
+## Continue with Plantbench
 
-- [tripsleuth](https://github.com/yunusemrejr/tripsleuth): after a shutdown, shows which measurements went wrong first.
-- [stepdrift](https://github.com/yunusemrejr/stepdrift): finds the step of a machine cycle that is getting slower.
-- [fit2st](https://github.com/yunusemrejr/fit2st): learns a formula from past data and writes it as controller code.
-- [cyclejitter](https://github.com/yunusemrejr/cyclejitter): checks from a network recording whether devices talk on time.
-- [stopsift](https://github.com/yunusemrejr/stopsift): counts running time, cycles and short stops from one signal.
-- [taggrammar](https://github.com/yunusemrejr/taggrammar): finds misspelt signal names and matches old names to new ones.
-- [trialscout](https://github.com/yunusemrejr/trialscout): suggests the next machine settings to try.
-- [tagtwins](https://github.com/yunusemrejr/tagtwins): finds differently named signals that show the same sensor.
-- [clockmend](https://github.com/yunusemrejr/clockmend): puts two recordings with disagreeing clocks on one clock.
-
-All ten share one small library, [plantbench](https://github.com/yunusemrejr/plantbench): the file reader, the numerics and the report pages.
+- [tagtwins](https://github.com/yunusemrejr/tagtwins) · Check which signals carry the same values.
+- [clockmend](https://github.com/yunusemrejr/clockmend) · Align recordings before comparing timestamps.
+- [All ten tools](https://github.com/yunusemrejr/plantbench#the-tools) · Choose a tool by the data you have.
 
 ## Licence and credits
 

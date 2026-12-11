@@ -23,7 +23,11 @@ use cli::Cli;
 const SUMMARY: &str = "Recommends, for each signal, how much detail a data archive can leave out.";
 
 fn main() {
-    std::process::exit(run());
+    let code = run();
+    if std::env::args_os().len() == 1 {
+        launch::pause_if_own_console();
+    }
+    std::process::exit(code);
 }
 
 enum Target {
@@ -88,7 +92,17 @@ fn execute(target: Target, cli: &Cli) -> Result<i32, String> {
         }
         Target::File(p) => p,
     };
-    let loaded = input::load(&path)?;
+    let report_path = cli
+        .out
+        .clone()
+        .or_else(|| (!cli.json).then(|| default_out(&path)));
+    let outputs: Vec<_> = report_path
+        .as_deref()
+        .into_iter()
+        .chain(cli.export.as_deref())
+        .collect();
+    plantbench::output::check_paths(&[&path], &outputs)?;
+    let loaded = input::load(&path, &cli.tag)?;
     let analysis = analyze::analyze(
         loaded,
         &analyze::Options {
@@ -112,7 +126,7 @@ fn execute(target: Target, cli: &Cli) -> Result<i32, String> {
         return Ok(code);
     }
     emit(&summary::terminal(&analysis))?;
-    let out = cli.out.clone().unwrap_or_else(|| default_out(&path));
+    let out = report_path.expect("non-JSON runs always have a report");
     write_report(&analysis, &path, &out)?;
     emit(&format!("Report: {}\n", out.display()))?;
     if let Some(export_path) = &cli.export {
@@ -123,7 +137,6 @@ fn execute(target: Target, cli: &Cli) -> Result<i32, String> {
             eprintln!("The report was written but could not be opened ({e}); open the file above yourself.");
         }
     }
-    launch::pause_if_own_console();
     Ok(code)
 }
 

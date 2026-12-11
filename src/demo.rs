@@ -99,7 +99,7 @@ pub fn demo_text() -> String {
 /// Writes the demo file into `dir` and returns its path.
 pub fn write_demo(dir: &Path) -> Result<PathBuf, String> {
     let path = dir.join(FILE_NAME);
-    std::fs::write(&path, demo_text())
+    plantbench::output::write_sample(&path, demo_text())
         .map_err(|error| format!("cannot write the demo file {}: {error}", path.display()))?;
     Ok(path)
 }

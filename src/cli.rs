@@ -22,6 +22,10 @@ pub struct Cli {
     /// The file to analyse, or the word `demo` to write and analyse a sample.
     pub input: Option<String>,
 
+    /// Analyse only this exact tag. Repeat for several tags in file order.
+    #[arg(long, value_name = "NAME")]
+    pub tag: Vec<String>,
+
     /// How large the reconstruction error may be, in noise sigmas (the
     /// signal's own noise, measured by the tool): RMSE no larger than this
     /// many sigmas.
@@ -66,6 +70,7 @@ impl Cli {
     pub fn guided() -> Self {
         Self {
             input: None,
+            tag: Vec::new(),
             noise_factor: 1.0,
             max_error: None,
             max_error_pct: None,
