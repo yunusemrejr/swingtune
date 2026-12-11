@@ -1,6 +1,6 @@
 [package]
 name = "swingtune"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
@@ -13,7 +13,7 @@ build = "build.rs"
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-plantbench = { git = "https://github.com/yunusemrejr/plantbench", rev = "430eb5c1885f5d9644f207ad4e6ef1a368870570" }
+plantbench = { git = "https://github.com/yunusemrejr/plantbench", rev = "a164886512a74ae7686097fa464115fb96f621a7" }
 
 [build-dependencies]
 cc = "1"

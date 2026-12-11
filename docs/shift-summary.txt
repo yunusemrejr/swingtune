@@ -1,0 +1,33 @@
+Compression settings for swingtune-demo.csv
+swingtune 0.3.0
+Input: swingtune-demo.csv
+Period: 2026-03-02 06:00:00 to 2026-03-02 09:59:59
+Rows: 14400
+Generated: 2026-12-11 23:50:43.272
+SHA-256: abb9c1ac44ae
+
+Normal: The recommended settings keep 21.6 % of the readings (4.6 times smaller) across 2 of 2 signals.
+
+Review checklist (blank copy)
+[ ] Compare worst reconstruction errors with the engineering limits for all 2 recommended settings.
+[ ] Replay a separate recording that includes startup and fast transients.
+
+01 / Normal / flow1: set the deviation to 0.1199 and keep 21.3 % of the readings
+  Noise sigma: 0.05982
+  Compression deviation: 0.1199
+  Exception deviation: 0.05995
+  Share of range: 2.0 %
+  Points kept: 3071 of 14400
+  Worst error: 0.1935 (3.2 %)
+This signal gives the largest saving. A historian stores a new point only when the value leaves a tolerance band; with the band set to 0.1199 the archive keeps 3071 of 14400 readings, and a line drawn through the stored points stays within 0.1935 of every raw reading at worst (typical gap 0.05777). The target was RMSE no larger than 0.05982 and worst error no larger than 0.3046. Set the compression deviation to 0.1199 and the exception deviation to 0.05995, then compare a day of archive with the raw trace before you rely on it.
+
+02 / Normal / temp1: set the deviation to 0.2965 and keep 21.9 % of the readings
+  Noise sigma: 0.1479
+  Compression deviation: 0.2965
+  Exception deviation: 0.1482
+  Share of range: 1.1 %
+  Points kept: 3150 of 14400
+  Worst error: 0.5715 (2.0 %)
+This signal gives the largest saving. A historian stores a new point only when the value leaves a tolerance band; with the band set to 0.2965 the archive keeps 3150 of 14400 readings, and a line drawn through the stored points stays within 0.5715 of every raw reading at worst (typical gap 0.1436). The target was RMSE no larger than 0.1479 and worst error no larger than 1.410. Set the compression deviation to 0.2965 and the exception deviation to 0.1482, then compare a day of archive with the raw trace before you rely on it.
+
+See the full HTML report for supporting data and limitations.

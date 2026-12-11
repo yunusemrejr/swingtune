@@ -1,23 +1,24 @@
-![swingtune — Test compression against the raw signal](docs/overview.svg)
-
 # swingtune
 
 Tune historian compression against raw readings. Compare how many samples each setting keeps with the error it introduces when reconstructing the signal.
 
-[Quick start](#quick-start) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/swingtune/actions/workflows/ci.yml)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/overview-mobile.svg">
+  <img src="docs/overview.svg" alt="Synthetic demo. The recommended settings keep 3,150 temperature and 3,071 flow readings.">
+</picture>
+
+[**Demo HTML**](https://github.com/yunusemrejr/swingtune/raw/refs/heads/main/docs/demo.html) · [Shift summary](docs/shift-summary.txt)
+
+[Quick start](#quick-start) · [Demo findings](#demo-findings) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/swingtune/actions/workflows/ci.yml)
 
 ## Quick start
 
-**From source · 0.2.0**  Use Rust 1.85+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
+**From source · 0.3.0**  Use Rust 1.85+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
 
 ```sh
 cargo install --git https://github.com/yunusemrejr/swingtune --locked
 swingtune demo --tag temp1 --tag flow1 --export settings.csv --no-open
 ```
-
-> **Synthetic example**
->
-> The two selected signals retain **21.6% of their samples**. Compare the worst error for each tag with its engineering tolerance before applying any setting.
 
 The tool returns exit code `1` when it finds something to review. A run error returns `2`.
 
@@ -26,7 +27,7 @@ Limit the run to the tags under review. An unknown name stops the run. Omit `--t
 <details>
 <summary>Ready-made binaries for Windows, macOS and Linux</summary>
 
-[Download a release](https://github.com/yunusemrejr/swingtune/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. For the full set of options above, use 0.2.0 or later. With 0.1.0, start with `swingtune demo`.
+[Download a release](https://github.com/yunusemrejr/swingtune/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. Build from source for the 0.3.0 report features if the latest binary is older. With 0.1.0, start with `swingtune demo`.
 
 | Platform | Builds | Installer |
 | --- | --- | --- |
@@ -38,11 +39,26 @@ The installers fetch the latest published release and check its checksum. Set `P
 
 </details>
 
+## Demo findings
+
+### What does the smaller archive cost?
+
+Both tags start with 14,400 readings. The proposed settings keep almost the same number of points, but the largest reconstruction errors differ.
+
+| Tag | Kept | Worst error |
+| --- | ---: | ---: |
+| `temp1` | 3,150 | 0.5715 |
+| `flow1` | 3,071 | 0.1935 |
+
+Together the two tags keep 6,221 of 28,800 readings. Check each worst error against the tolerance in that tag’s own units. Repeat the comparison on a recording that includes a startup or a rapid change.
+
 ## What you get
 
 ![The swingtune report for the demo file](docs/report.png)
 
-The report opens with one sentence: how much smaller the archive becomes at the recommended settings. Below it, each signal that needs a decision has a card with the setting, what it saves and what it costs, a picture of the raw readings against what the archive would keep, and a curve of points kept against error with the recommended setting marked. A table lists every signal, and signals without a recommendation are listed with the reason.
+Save **Demo HTML** as a file and open it in a browser. **Report index** jumps to the evidence. Under a line or scatter plot, **Inspect values** shows the extremes and counts missing samples. **Save table as CSV** exports the displayed rows.
+
+Use **Save summary** for a plain-text handover. It includes a blank review checklist. To keep your marks, print with **Review checklist** open.
 
 <details>
 <summary>Reproduce the standard demo and inspect its results</summary>

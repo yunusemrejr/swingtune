@@ -601,6 +601,14 @@ pub fn build(a: &Analysis, input: &InputInfo) -> Report {
             },
         )
         .verdict(severity, &a.verdict);
+    if a.totals.tags_with_setting > 0 {
+        r = r.check(&format!("Compare worst reconstruction errors with the engineering limits for all {} recommended settings.", a.totals.tags_with_setting))
+            .check("Replay a separate recording that includes startup and fast transients.");
+    }
+    let unresolved = a.tags.len().saturating_sub(a.totals.tags_with_setting);
+    if unresolved > 0 {
+        r = r.check(&format!("Review the signals left without settings ({unresolved}) before estimating archive savings."));
+    }
     for finding in findings(a) {
         r = r.finding(finding);
     }
